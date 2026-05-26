@@ -1,0 +1,87 @@
+spring:
+  application:
+    name: hospital-management-system
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/hms_db
+    driver-class-name: org.postgresql.Driver
+    username: postgres
+    password: 123
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+    defer-datasource-initialization: true
+
+  sql:
+    init:
+      mode: always
+      data-locations: classpath:data.sql
+
+  thymeleaf:
+    cache: false  # Disable Thymeleaf template caching during development
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML5
+    encoding: UTF-8
+    content-type: text/html
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080  # JWT issuer URI (ensure this matches your OAuth2 provider)
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: your-email@gmail.com  # Add your Gmail username
+    password: your-app-password  # Add your Gmail App password
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+# Logging Configuration
+logging:
+  level:
+    com.hms: DEBUG  # Enable debug logging for your package
+    org.springframework.security: DEBUG  # Debugging Spring Security
+    org.hibernate.SQL: DEBUG  # Show Hibernate SQL queries
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE  # Trace SQL bind parameters for debugging
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"  # Log pattern
+
+# Hospital System Configuration (HMS)
+hms:
+  security:
+    jwt:
+      secret: mySecretKey123456789  # JWT secret key (keep this safe in production)
+      expiration: 86400  # JWT expiration time in seconds (24 hours)
+  email:
+    from: hospital@system.com  # Default sender email address
+    from-name: HMS System  # Name associated with the sender
+  pagination:
+    default-size: 10  # Default pagination size
+    max-size: 100  # Maximum pagination size
+
+# Management endpoints (for monitoring and metrics)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics  # Expose health, info, and metrics endpoints
+  endpoint:
+    health:
+      show-details: when-authorized  # Show health details only for authorized requests
